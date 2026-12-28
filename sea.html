@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<!-- คนที่ 3 : พิพิธภัณฑ์ทะเล (ไฟล์เดียวจบ วางชั้นเดียวกับ index.html) -->
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พิพิธภัณฑ์ทะเล</title>
+<style>
+/* ===== CSS จาก shared/base.css ===== */
+/* หน้าตาพื้นฐานที่ทุกหน้าใช้ร่วมกัน: สี ฟอนต์ ปุ่ม กล่องข้อความ */
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Mitr:wght@500;600&display=swap');
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#17171c);--ink:light-dark(#15151f,#f3f3f7);--soft:light-dark(#ececef,#2a2a32);--dim:light-dark(#5a5a68,#b0b0bd);
+ --blue:#2340ff;--sun:#ffd21f;--coral:#ff5a3c;--sel:light-dark(#2340ff,#8d9bff);--selink:light-dark(#fff,#10101a);
+ --stage:light-dark(#c9c9cc,#3a3a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,'Noto Sans Thai',Thonburi,Tahoma,sans-serif}
+h1,h2{font-family:Mitr,'Noto Sans Thai',Tahoma,sans-serif;font-weight:600;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;border-radius:12px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.main{background:var(--sun);color:#15151f;font-weight:600}.main:hover{background:#ffe06a}
+.bad{color:light-dark(#c22307,#ff9a85)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+dialog{border:0;border-radius:20px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:22px;margin-bottom:12px}
+dialog p{margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+input[type=text]{width:100%;height:48px;border:2px solid var(--dim);border-radius:12px;padding:0 14px;background:transparent}
+#toast{position:fixed;left:50%;translate:-50% 0;top:68px;z-index:50;pointer-events:none;background:#15151f;color:#fff;padding:10px 18px;border-radius:14px;max-width:calc(100vw - 32px);width:max-content}
+
+.tabs{display:flex;gap:4px;margin:4px 0 8px}.tabs button{flex:1;font-size:14px;padding:0 6px;min-height:40px}
+</style><style>
+/* ===== CSS จาก sea/sea.css ===== */
+/* ---------- พิพิธภัณฑ์ทะเล ---------- */
+.sea{overflow:hidden;background:linear-gradient(#5fb0ff,#2340ff 55%,#1b2fb8)}
+#scene,#water{position:fixed;inset:0;width:100%;height:100%}
+.rays{opacity:.1}
+.weed{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite alternate}.late{animation-delay:-2.500s}
+@keyframes sway{from{transform:skewX(-7deg)}to{transform:skewX(7deg)}}
+@media(prefers-reduced-motion:reduce){.weed{animation:none}}
+#swim button{position:fixed;left:0;top:0;padding:0;min-width:0;min-height:0;background:none;border-radius:16px}
+.sea header{position:relative;display:flex;align-items:center;gap:12px;padding:10px 14px;color:#fff}
+.sea h1{flex:1;font-size:clamp(20px,3vw,30px)}
+.sea header button:not(.main):hover{background:#ffffff33}
+#empty{position:fixed;left:50%;top:38%;translate:-50% 0;width:min(440px,calc(100vw - 40px));margin:0;text-align:center;color:#fff;font-size:20px}
+/* กล่องวาด */
+#padDlg{width:min(900px,calc(100vw - 20px),calc((100vh - 290px)*1.6 + 36px));min-width:min(340px,calc(100vw - 20px));max-width:none;max-height:calc(100vh - 16px);padding:14px 18px}
+#pad{display:block;width:100%;background:#fff;border-radius:12px;box-shadow:0 0 0 2px var(--soft);touch-action:none;cursor:crosshair}
+#padTools,#padColors{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-bottom:8px}#padColors{margin:8px 0 0}
+#padTools button{padding:0 12px}#padTools label{display:flex;align-items:center;gap:8px;margin-inline-start:auto}#padTools input{accent-color:var(--sel);width:120px}
+#padDlg button[aria-pressed=true]{background:var(--sel);color:var(--selink)}
+#padColors button{padding:0;min-width:40px}#padColors button::before{content:'';width:28px;height:28px;border-radius:50%;background:var(--c);border:2px solid var(--soft)}
+#padColors input{width:48px;height:36px;padding:0;border:0;background:none;cursor:pointer}
+#padDlg .row{margin-top:8px;align-items:center}#picName{flex:1 1 180px;width:auto}
+#padNote{margin:6px 0 0;min-height:1.5em;color:light-dark(#c22307,#ff9a85)}
+#viewPic{display:block;width:100%;max-height:50vh;object-fit:contain;background:#dfeaff;border-radius:12px}
+</style></head>
+<body class="sea">
+<!-- ฉากหลัง: ซากพิพิธภัณฑ์ใต้ทะเล -->
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="rays" fill="#fff"><path d="M250 0h130L180 900H-160z"/><path d="M640 0h90l-60 900H430z"/><path d="M1050 0h150l170 900h-330z"/></g>
+  <g fill="#2f5be0"><path d="M0 900V640l150-90 170 70 190-150 210 170 190-110 230 130 180-90 280 120v210z"/></g>
+  <g stroke="#15151f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#e6ecff">
+      <path d="M150 520l190-90 190 90v34H150z"/><path d="M340 456l92 46H248z" fill="#a9c4ff"/>
+      <path d="M176 554h56v250h-56zM312 554h56v250h-56zM448 554h56v250h-56z"/><path d="M195 575v210M213 575v210M331 575v210M349 575v210M467 575v210M485 575v210" fill="none" stroke-width="3"/>
+      <path d="M1240 800V560h60v240zM1228 536h84v26h-84z"/><path d="M1260 580v200M1280 580v200" fill="none" stroke-width="3"/>
+      <path d="M1370 800l-6-130 24 14 18-26 24 20-4 122z"/><path d="M1400 802l150-34 12 50-150 34z"/>
+    </g>
+    <path fill="#ffd21f" d="M-20 920V800c190-50 330 16 540-6s330-50 560-16 330 30 540-4v146z"/>
+    <path fill="#f0b400" d="M-20 920v-52c260-40 480 26 760 2s560-36 880 6v44z"/>
+    <path fill="#ff5a3c" d="M640 806c-6-40-46-34-44-76 0-16 22-16 22 0 0 20 16 22 20 34 2-40-24-50-20-92 2-16 24-14 22 2-2 28 12 40 18 62 10-22 26-20 26-48 0-16 22-16 22 0 0 52-40 56-40 118z"/>
+    <path fill="#ff8fb8" d="M1090 806c-60-8-66-86 0-90 6-34 72-34 78 0 60 0 62 82 4 90z"/><path d="M1096 770c10-16 26-16 34 0M1140 752c8-12 20-12 28 0" fill="none"/>
+    <g fill="#1fa65a"><path class="weed" d="M60 850c-34-60 26-90-4-150s18-90 14-140c40 50-4 90 22 140s-24 90 4 150z"/><path class="weed late" d="M560 850c-26-50 20-70-4-120s14-70 12-110c32 40-4 70 18 110s-18 70 4 120z"/><path class="weed" d="M1000 846c-26-50 20-80-4-130s14-70 12-120c34 46-4 76 18 120s-18 80 4 130z"/><path class="weed late" d="M1520 860c-34-60 26-100-4-170s18-90 14-150c40 56-4 100 22 150s-24 110 4 170z"/></g>
+  </g>
+</svg>
+<canvas id="water" aria-hidden="true"></canvas>
+<div id="swim" role="group" aria-label="ภาพที่ลอยอยู่ในทะเล"></div>
+<header>
+  <button id="exit"><svg class="i"><path d="M9 5l-6 6 6 6M3 11h16"/></svg>ออก</button>
+  <h1>พิพิธภัณฑ์ทะเล</h1>
+  <button id="draw" class="main"><svg class="i"><path d="M3 19l1-5L15 3l4 4L8 18zM13 5l4 4"/></svg>วาดรูป</button>
+</header>
+<p id="empty" hidden>ทะเลยังว่าง กด “วาดรูป” วาดปลาหรืออะไรก็ได้ แล้วกด “ตกลง” ปล่อยลงน้ำ</p>
+
+<dialog id="padDlg" aria-label="วาดรูปลงทะเล">
+  <div id="padTools"></div>
+  <canvas id="pad" width="960" height="600"></canvas>
+  <div id="padColors"></div>
+  <div class="row"><input type="text" id="picName" maxlength="40" autocomplete="off" placeholder="ชื่อภาพ (ไม่ใส่ก็ได้)" aria-label="ชื่อภาพ"><button id="padClose">ปิด</button><button id="padOk" class="main">ตกลง ปล่อยลงทะเล</button></div>
+  <p id="padNote" role="status"></p>
+</dialog>
+<dialog id="viewDlg"><form method="dialog"><h2 id="viewName"></h2><img id="viewPic" alt="">
+  <div class="row"><button value="del" class="bad">ลบภาพนี้</button><button value="" class="main">ปิด</button></div></form></dialog>
+<dialog id="delDlg"><form method="dialog"><h2>ลบภาพนี้ไหม</h2><p>ภาพจะหายไปจากทะเล และเอากลับมาไม่ได้</p>
+  <div class="row"><button value="">ยกเลิก</button><button value="yes" class="bad">ลบ</button></div></form></dialog>
+<dialog id="leaveDlg"><form method="dialog"><h2>มีภาพที่ยังไม่ปล่อยลงทะเล</h2><p>ถ้าออกตอนนี้ ภาพที่วาดค้างไว้จะหาย</p>
+  <div class="row"><button value="">อยู่ต่อ</button><button value="yes" class="bad">ออก</button></div></form></dialog>
+<script>
+/* ===== JS จาก shared/pop.js ===== */
+/* ============================================================
+   pop.js : เอฟเฟกต์ "เด้ง" (pop up) เวลากด UI  ใช้ได้กับทุกเว็บ ไม่ต้องมีไลบรารี
+
+   วิธีเอาไปใช้
+   1) ก๊อปไฟล์นี้ไปวางข้างไฟล์ html
+   2) ใส่ <script src="pop.js"><\/script> ก่อน </body>
+   แค่นี้ปุ่มทุกปุ่มจะเด้งเองตอนกด
+
+   อยากให้กล่อง/เมนู เด้งตอนเปิด ให้เรียก  popOpen(element)
+   ============================================================ */
+
+// อยากให้อะไรเด้งบ้าง เพิ่ม selector ตรงนี้ เช่น ', .card'
+const POP_TARGETS = 'button, select, label.btn, input[type=color]';
+
+// ความเร็ว (มิลลิวินาที) เลขมาก = ช้าลง
+const POP_PRESS_MS = 280;
+const POP_OPEN_MS = 220;
+
+// ถ้าผู้ใช้ตั้งเครื่องให้ลดการเคลื่อนไหว เราจะไม่เล่นเอฟเฟกต์
+const popAllowed = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// เอฟเฟกต์ตอนกด: ยุบ -> เด้งเกินขนาดจริง -> กลับเท่าเดิม
+function popPress(el) {
+  if (!popAllowed()) return;
+  el.animate(
+    { scale: [1, 0.85, 1.12, 1] },                 // แก้ 1.12 ให้มากขึ้น = เด้งแรงขึ้น
+    { duration: POP_PRESS_MS, easing: 'ease-out' }
+  );
+}
+
+// เอฟเฟกต์ตอนเปิดเมนู/กล่อง: โผล่จากเล็กไปใหญ่ พร้อมค่อย ๆ ชัดขึ้น
+function popOpen(el) {
+  if (!popAllowed()) return;
+  el.animate(
+    { scale: [0.7, 1.05, 1], opacity: [0, 1, 1] },
+    { duration: POP_OPEN_MS, easing: 'ease-out' }
+  );
+}
+
+// ดักการคลิกทั้งหน้าไว้ที่เดียว ปุ่มที่สร้างทีหลังก็เด้งด้วย (คีย์บอร์ด Enter/Space ก็นับเป็น click)
+document.addEventListener('click', e => {
+  const el = e.target.closest(POP_TARGETS);
+  if (el) popPress(el);
+}, true);
+
+</script><script>
+/* ===== JS จาก shared/common.js ===== */
+/* ใช้ร่วมกันทั้ง index.html และ board.html : ที่เก็บงาน, อ่าน/เขียนไฟล์, ดาวน์โหลด, กล่องข้อความ */
+const $ = s => document.querySelector(s);
+const MAX_SIDE = 4096;
+const inIndex = parent !== window; // board.html เปิดอยู่ใน iframe ของ index.html
+
+// ใช้ธีมเดียวกับหน้า index
+if (inIndex) try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch {}
+
+/* ---------- ที่เก็บงานในเบราว์เซอร์ (IndexedDB) ----------
+   1 งาน = {id, name, w, h, thumb, openedAt, mode, fps, layers:[{name, visible, locked, alphaLock, blend, opacity, frame, blob}]} */
+const makeStore = name => ({
+  run(mode, fn) {
+    return new Promise((ok, no) => {
+      const open = indexedDB.open(name, 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('files', { keyPath: 'id' });
+      open.onerror = () => no(open.error);
+      open.onsuccess = () => {
+        const db = open.result, tx = db.transaction('files', mode), req = fn(tx.objectStore('files'));
+        tx.oncomplete = () => { db.close(); ok(req.result); };
+        tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+      };
+    });
+  },
+  get(id) { return this.run('readonly', s => s.get(id)); },
+  put(file) { return this.run('readwrite', s => s.put(file)); },
+  remove(id) { return this.run('readwrite', s => s.delete(id)); },
+  all() { return this.run('readonly', s => s.getAll()); },
+  async recent() { return (await this.all()).sort((a, b) => b.openedAt - a.openedAt); },
+});
+const store = makeStore('drawing-board'), seaStore = makeStore('sea-museum'); // งานวาด และภาพในพิพิธภัณฑ์ทะเล
+const newId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- ไฟล์ ---------- */
+const toBlob = cv => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('toBlob')), 'image/png'));
+const toDataURL = blob => new Promise((ok, no) => {
+  const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob);
+});
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// สร้าง GIF จากทุกเฟรม (frames = รายการเลเยอร์ของแต่ละเฟรม)
+async function makeGif(w, h, frames, fps, maxSide, onStep = () => {}) {
+  const g = gifenc.GIFEncoder(), k = Math.min(1, maxSide / Math.max(w, h));
+  for (const [i, layers] of frames.entries()) {
+    onStep(i + 1); await new Promise(r => setTimeout(r)); // ให้หน้าจอได้ขยับ
+    const cv = flatten(w, h, layers, k), { data } = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), palette = gifenc.quantize(data, 256);
+    g.writeFrame(gifenc.applyPalette(data, palette), cv.width, cv.height, { palette, delay: Math.round(1000 / fps) });
+  }
+  g.finish(); return new Blob([g.bytes()], { type: 'image/gif' });
+}
+
+async function projectBlob(file) {
+  const layers = await Promise.all(file.layers.map(async ({ blob, ...l }) => ({ ...l, data: await toDataURL(blob) })));
+  return new Blob([JSON.stringify({ app: 'drawing-board', v: 3, name: file.name, w: file.w, h: file.h, mode: file.mode, fps: file.fps, layers })], { type: 'application/json' });
+}
+
+// รับไฟล์จากเครื่อง (.json ที่เซฟจากแอปนี้ หรือรูปภาพ) แล้วเก็บเป็นงานใหม่ คืน id
+const BLENDS = ['source-over', 'multiply', 'overlay', 'screen', 'soft-light', 'color-dodge', 'darken', 'lighten', 'color'];
+async function importFile(f) {
+  let name = f.name.replace(/\.[^.]+$/, '') || 'ไม่มีชื่อ', w, h, layers, more = {}, pics;
+  if (/\.json$/i.test(f.name)) {
+    const d = JSON.parse(await f.text()), okSide = n => Number.isInteger(n) && n > 0 && n <= MAX_SIDE;
+    if (d.app !== 'drawing-board' || !okSide(d.w) || !okSide(d.h) || !Array.isArray(d.layers) || !d.layers.length || d.layers.length > 600) throw new Error('not a project');
+    ({ w, h } = d); name = String(d.name || name).slice(0, 80);
+    if (d.mode === 'anim') more = { mode: 'anim', fps: Math.max(1, Math.min(30, Math.round(+d.fps) || 8)) };
+    pics = [];
+    layers = await Promise.all(d.layers.map(async (l, i) => {
+      if (!String(l.data).startsWith('data:image/png;base64,')) throw new Error('bad layer');
+      const blob = new Blob([Uint8Array.from(atob(l.data.slice(22)), c => c.charCodeAt(0))], { type: 'image/png' });
+      const cv = await createImageBitmap(blob), frame = more.mode && Number.isInteger(l.frame) && l.frame >= 0 && l.frame < 60 ? l.frame : 0; // decode ไม่ผ่าน = ไม่ใช่รูป
+      const look = { visible: !!l.visible, opacity: typeof l.opacity === 'number' ? Math.max(0, Math.min(1, l.opacity)) : 1, blend: BLENDS.includes(l.blend) ? l.blend : 'source-over' };
+      if (!frame) pics[i] = { ...look, cv };
+      return { name: String(l.name).slice(0, 40), locked: !!l.locked, alphaLock: !!l.alphaLock, ...look, frame, blob };
+    }));
+  } else {
+    // shortcut: รูปที่ด้านยาวเกิน 2400px จะถูกย่อ, เพิ่มค่านี้ถ้าต้องการรูปใหญ่กว่า (undo จะใช้แรมมากขึ้น)
+    const img = await createImageBitmap(f), k = Math.min(1, 2400 / Math.max(img.width, img.height));
+    w = Math.max(1, Math.round(img.width * k)); h = Math.max(1, Math.round(img.height * k));
+    const cv = makeCanvas(w, h); cv.getContext('2d').drawImage(img, 0, 0, w, h);
+    layers = [{ name: 'รูปภาพ', visible: true, locked: false, blob: await toBlob(cv) }]; pics = [{ visible: true, cv }];
+  }
+  const file = { id: newId(), name, w, h, layers, openedAt: Date.now(), ...more };
+  file.thumb = await makeThumb(w, h, pics.filter(Boolean));
+  await store.put(file);
+  return file.id;
+}
+
+function flatten(w, h, layers, scale = 1) { // รวมเลเยอร์ที่มองเห็น (l.cv) ลงบนพื้นขาว ตามโหมดผสมและความทึบ
+  const cv = makeCanvas(Math.max(1, w * scale), Math.max(1, h * scale)), c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+  for (const l of layers) if (l.visible) { c.globalAlpha = l.opacity ?? 1; c.globalCompositeOperation = l.blend || 'source-over'; c.drawImage(l.cv, 0, 0, cv.width, cv.height); }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  return cv;
+}
+const makeThumb = (w, h, layers) => toBlob(flatten(w, h, layers, Math.min(1, 480 / Math.max(w, h))));
+
+// ให้ผู้ใช้เลือกไฟล์จากเครื่อง: read แปลงไฟล์เป็นอะไร (ปกติ = เก็บเป็นงานใหม่) แล้วส่งผลให้ then
+function pickFile(then, accept = '.json,image/png,image/jpeg,image/webp', read = importFile) {
+  const i = document.createElement('input');
+  i.type = 'file'; i.accept = accept;
+  i.onchange = async () => {
+    if (!i.files[0]) return;
+    let result;
+    try { result = await read(i.files[0]); }
+    catch (e) { console.error(e); return toast('เปิดไฟล์นี้ไม่ได้ ใช้ได้เฉพาะไฟล์งาน .json จากแอปนี้ หรือรูป PNG, JPG, WebP'); }
+    then(result);
+  };
+  i.click();
+}
+
+// ถ้าเว็บที่วางไฟล์มีวิธีดาวน์โหลดของตัวเอง ให้ตั้ง window.hostSave(ชื่อ, ไฟล์) ไว้ก่อน ไม่งั้นใช้ <a download>
+async function download(filename, data) {
+  if (inIndex) return parent.postMessage({ type: 'download', filename, data }, '*');
+  if (window.hostSave) return toast(await hostSave(filename, data));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+const goIndex = () => inIndex ? parent.postMessage({ type: 'exit' }, '*') : location.href = 'index.html';
+
+/* ---------- UI ---------- */
+let toastTimer;
+function toast(msg) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.hidden = false; popOpen(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200);
+}
+// เปิด <dialog> แล้วรอว่ากดปุ่มไหน (value ของปุ่ม) กด Esc = ''
+function openDialog(d) {
+  d.returnValue = ''; d.showModal(); popOpen(d);
+  return new Promise(ok => d.addEventListener('close', () => ok(d.returnValue), { once: true }));
+}
+
+</script><script>
+/* ===== JS จาก shared/brushes.js ===== */
+/* ============================================================
+   brushes.js : เครื่องยนต์หัวแปรง ใช้ในกระดานวาด (board.js)
+
+   const b = new Brush({ kind: 'pencil', size: 8, color: '#15151f', c: ctx });
+   b.start(x, y, แรงกด)  ->  b.to(x, y, แรงกด) หลาย ๆ ครั้ง  ->  b.end()
+   แรงกด = 0-1 จากปากกาจอ หรือ null ถ้าเป็นเมาส์ (จะคิดจากความเร็วแทน: ยิ่งเร็วยิ่งบาง)
+
+   อยากเพิ่มหัวแปรงใหม่: เพิ่มใน BRUSHES (ค่าตอนลงกระดาษ) และเพิ่มฟังก์ชันชื่อเดียวกันใน Brush
+   ============================================================ */
+
+// alpha = ความทึบของทั้งเส้น, grain = เห็นเนื้อกระดาษ, wet = ขอบสีเข้มแบบสีน้ำ, gap = ระยะห่างแต่ละจุด (เทียบกับขนาด)
+const BRUSHES = {
+  pen: { alpha: 1, gap: .1 }, pencil: { alpha: .95, grain: true, gap: .12 }, brush: { alpha: 1, gap: .1 }, oil: { alpha: 1, gap: .1 },
+  water: { alpha: .62, wet: true, gap: .15 }, marker: { alpha: .45, gap: .2 }, nib: { alpha: 1, gap: .1 }, spray: { alpha: 1, gap: .25 }, eraser: { alpha: 1, gap: .2 },
+  air: { alpha: 1, gap: .06 }, charcoal: { alpha: .95, grain: true, gap: .09 }, neon: { alpha: 1, glow: true, gap: .12 }, pixel: { alpha: 1, gap: .3 }, smudge: { alpha: 1, replace: true, gap: .1 },
+};
+
+const lerp = (a, b, t) => a + (b - a) * t;
+const between = (v, a, b) => Math.max(a, Math.min(b, v));
+const hexRgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+
+// เนื้อกระดาษ: จุดรบกวนหลายขนาดซ้อนกัน ต่อขอบกันสนิท
+const paperGrain = (() => {
+  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
+  const im = new ImageData(N, N), sum = new Float32Array(N * N);
+  for (const [cell, amt] of [[2, .45], [4, .35], [16, .2]]) {
+    const g = N / cell, r = Array.from({ length: g * g }, Math.random), at = (x, y) => r[(y % g) * g + x % g];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = x / cell, v = y / cell, i = u | 0, j = v | 0;
+      sum[y * N + x] += amt * lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j);
+    }
+  }
+  sum.forEach((s, i) => im.data[i * 4 + 3] = 255 * between((s - .36) * 4.5, .06, 1));
+  cv.getContext('2d').putImageData(im, 0, 0);
+  return cv;
+})();
+
+// ผสมสีน้ำมันแบบเร็ว: Kubelka-Munk ทีละช่องสี (สูตรเดียวกับเม็ดสีจริงแบบย่อ)
+function mixPaint(a, b, t) {
+  const ks = v => { const r = between(v / 255, .02, .99); return (1 - r) ** 2 / (2 * r); };
+  return a.map((v, i) => { const k = lerp(ks(v), ks(b[i]), t); return 255 * (1 + k - Math.sqrt(k * k + 2 * k)); });
+}
+
+// สำเนาภาพแบบทศนิยม (คูณความทึบไว้แล้ว) ให้หัวเกลี่ยสีใช้
+function wetCopy(cv) {
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, px = new Float32Array(d.length);
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3]; if (a) { px[i] = d[i] * a / 255; px[i + 1] = d[i + 1] * a / 255; px[i + 2] = d[i + 2] * a / 255; px[i + 3] = a; } }
+  return { px, w: cv.width, h: cv.height };
+}
+
+class Brush {
+  // under = ImageData ของเลเยอร์ก่อนวาด (ให้สีน้ำมันลากสีเดิมมาผสม), core = canvas เสริมของสีน้ำ
+  // wet, flow = ใช้กับ smudge: ภาพที่กำลังเกลี่ย (ดู wetCopy) และความแรง 0-1
+  constructor({ kind, size, color, c, core, under, wet, flow }) {
+    Object.assign(this, { kind, size, color, c, core, under, wet, flow, rgb: hexRgb(color), dist: 0, force: .55, dir: null });
+    for (const x of [c, core]) if (x) { x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = color; }
+    if (kind === 'neon') core.strokeStyle = `rgb(${this.rgb.map(v => Math.round(lerp(v, 255, .82)))})`;
+    if (['pencil', 'air', 'neon', 'charcoal'].includes(kind)) { // หัวดินสอ: วงกลมขอบนุ่ม
+      const s = this.tip = document.createElement('canvas'); s.width = s.height = 64;
+      const g = s.getContext('2d'), f = g.createRadialGradient(32, 32, 0, 32, 32, 32), [r, gg, b] = this.rgb;
+      f.addColorStop(0, `rgba(${r},${gg},${b},1)`); kind === 'air' || kind === 'neon' ? f.addColorStop(.5, `rgba(${r},${gg},${b},.28)`) : f.addColorStop(.65, `rgba(${r},${gg},${b},.75)`); f.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+      g.fillStyle = f; g.fillRect(0, 0, 64, 64);
+      if (kind === 'charcoal') { // เจาะให้พรุนเหมือนแท่งถ่าน
+        g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
+        for (let i = 420; i--;) g.fillRect(Math.random() * 64, Math.random() * 64, 1 + Math.random() * 3, 1 + Math.random() * 3);
+      }
+    }
+    if (kind === 'brush' || kind === 'oil') { // ขนแปรงแต่ละเส้น: ตำแหน่ง ความหนา ปริมาณสี ไม่เท่ากัน
+      const n = Math.round(between(size * 1.3, 7, 64));
+      this.hairs = Array.from({ length: n }, (_, i) => {
+        const shade = kind === 'oil' ? (Math.random() - .5) * 46 : (Math.random() - .5) * 14;
+        return { o: (i + Math.random()) / n * 2 - 1, lag: (Math.random() - .5) * .5, w: size / n * (1.3 + Math.random() * 1.6), ink: .5 + Math.random(), a: .45 + Math.random() * .55, rgb: this.rgb.map(v => between(v + shade, 0, 255)) };
+      });
+    }
+  }
+  start(x, y, p) { this.last = this.mid = [x, y]; if (p != null) this.force = p; this.run([x, y], [x, y], [x, y], p); }
+  // ลากโค้งผ่านจุดกึ่งกลางของแต่ละช่วง เส้นจึงเนียนแม้เมาส์กระตุก
+  to(x, y, p) { const q = this.last, m = [(x + q[0]) / 2, (y + q[1]) / 2]; this.run(this.mid, q, m, p); this.mid = m; this.last = [x, y]; }
+  end() { this.run(this.mid, this.last, this.last, null); }
+
+  grow(x, y) { // จำกรอบที่เปลี่ยน จะได้วาดใหม่เฉพาะส่วนนั้น
+    const d = this.size * 1.7 + 6, r = this.rect ||= [x, y, x, y];
+    this.rect = [Math.min(r[0], x - d), Math.min(r[1], y - d), Math.max(r[2], x + d), Math.max(r[3], y + d)];
+  }
+  run(a, q, b, p) {
+    for (const v of [a, q, b]) this.grow(...v);
+    const len = Math.hypot(q[0] - a[0], q[1] - a[1]) + Math.hypot(b[0] - q[0], b[1] - q[1]);
+    const n = Math.max(1, Math.ceil(len / Math.max(1, this.size * BRUSHES[this.kind].gap))), want = p ?? between(1.05 - len / 70, .3, .95);
+    let [x0, y0] = a;
+    for (let i = 1; i <= n; i++) {
+      const t = i / n, x = (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * q[0] + t * t * b[0], y = (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * q[1] + t * t * b[1];
+      this.dist += len / n; this.force += (want - this.force) * .08;
+      if (len > .5) { // หันขนแปรงตามทิศที่ลาก แบบค่อย ๆ หัน
+        const ang = Math.atan2(y - y0, x - x0); this.dir ??= ang;
+        this.dir += Math.atan2(Math.sin(ang - this.dir), Math.cos(ang - this.dir)) * .25;
+      }
+      this[this.kind](x0, y0, x, y); [x0, y0] = [x, y];
+    }
+    if (this.wet) this.showWet(a, q, b);
+  }
+  line(c, x0, y0, x, y, w) { c.lineWidth = Math.max(.4, w); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x, y); c.stroke(); }
+
+  // ปากกาหมึก: ปลายเส้นเริ่มเรียว หนาบางตามแรงมือ
+  pen(...p) { this.line(this.c, ...p, this.size * (.6 + .5 * this.force) * Math.min(1, .55 + this.dist / (this.size * 3))); }
+  eraser(...p) { this.line(this.c, ...p, this.size); }
+  marker(...p) { this.line(this.c, ...p, this.size); }
+  // ดินสอ: แต้มไส้ดินสอเบา ๆ ซ้อนกัน แล้วเนื้อกระดาษจะกัดให้เห็นเกรนตอนลงเลเยอร์
+  pencil(x0, y0, x, y) {
+    const c = this.c, d = this.size * (.75 + .4 * this.force) * (.92 + Math.random() * .16), j = this.size * .05;
+    c.globalAlpha = .1 + .38 * this.force * this.force + Math.random() * .06;
+    c.drawImage(this.tip, x - d / 2 + (Math.random() - .5) * j, y - d / 2 + (Math.random() - .5) * j, d, d); c.globalAlpha = 1;
+  }
+  // แอร์บรัช: ฟุ้งนุ่ม ค่อย ๆ เข้มเมื่อย้ำ
+  air(x0, y0, x, y) { const c = this.c, d = this.size * 1.6; c.globalAlpha = .05 + .16 * this.force; c.drawImage(this.tip, x - d / 2, y - d / 2, d, d); c.globalAlpha = 1; }
+  // แท่งถ่าน: หัวพรุนหมุนสุ่มทุกแต้ม
+  charcoal(x0, y0, x, y) {
+    const c = this.c, d = this.size * (.85 + .35 * this.force);
+    c.save(); c.globalAlpha = .12 + .3 * this.force; c.translate(x, y); c.rotate(Math.random() * 7); c.drawImage(this.tip, -d / 2, -d / 2, d, d); c.restore();
+  }
+  // นีออน: แสงฟุ้งใน c และไส้สว่างใน core
+  neon(x0, y0, x, y) { const c = this.c, d = this.size * 3; c.globalAlpha = .13; c.drawImage(this.tip, x - d / 2, y - d / 2, d, d); c.globalAlpha = 1; this.line(this.core, x0, y0, x, y, this.size * .4); }
+  // พิกเซล: ช่องสี่เหลี่ยมคมชัด ตรงตาราง
+  pixel(x0, y0, x, y) { const s = Math.max(1, Math.round(this.size)); this.c.fillRect(Math.floor(x / s) * s, Math.floor(y / s) * s, s, s); }
+  // เกลี่ยสี: นิ้วพาสีติดไป (hold) แล้วแลกกับสีบนภาพทีละน้อย คำนวณเป็นทศนิยมเพื่อไม่ให้สีเพี้ยนสะสม
+  smudge(x0, y0, x, y) {
+    const { px, w, h } = this.wet, r = Math.max(1, Math.round(this.size / 2)), n = r * 2 + 1, ox = Math.round(x) - r, oy = Math.round(y) - r, first = !this.hold;
+    const hold = this.hold ||= new Float32Array(n * n * 4), keep = .5 + .48 * this.flow;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const X = ox + i, Y = oy + j; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
+      const near = 1 - ((i - r) ** 2 + (j - r) ** 2) / (r * r); if (near <= 0) continue;
+      const p = (Y * w + X) * 4, k = (j * n + i) * 4, m = Math.min(1, near * 1.6) * this.flow;
+      for (let v = 0; v < 4; v++) { if (first) hold[k + v] = px[p + v]; const old = px[p + v]; px[p + v] = lerp(old, hold[k + v], m); hold[k + v] = lerp(old, hold[k + v], keep); }
+    }
+  }
+  showWet(...pts) {
+    const { px, w, h } = this.wet, d = this.size / 2 + 2, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.max(0, Math.floor(Math.min(...xs) - d)), y0 = Math.max(0, Math.floor(Math.min(...ys) - d)), x1 = Math.min(w, Math.ceil(Math.max(...xs) + d)), y1 = Math.min(h, Math.ceil(Math.max(...ys) + d));
+    if (x1 <= x0 || y1 <= y0) return;
+    const im = new ImageData(x1 - x0, y1 - y0);
+    for (let y = y0, o = 0; y < y1; y++) for (let x = x0; x < x1; x++, o += 4) { const p = (y * w + x) * 4, a = px[p + 3]; if (a > .5) { im.data[o] = px[p] / a * 255; im.data[o + 1] = px[p + 1] / a * 255; im.data[o + 2] = px[p + 2] / a * 255; im.data[o + 3] = a; } }
+    this.c.putImageData(im, x0, y0);
+  }
+  bristles(x0, y0, x, y, oil) {
+    const c = this.c, r = this.size / 2 * (oil ? .95 : .35 + .75 * this.force) * Math.min(1, .5 + this.dist / this.size), a = this.dir ?? 0, sx = -Math.sin(a), sy = Math.cos(a), U = this.under;
+    for (const h of this.hairs) {
+      const dry = this.dist / (this.size * (oil ? 45 : 28)); // ลากยาว ๆ สีจะค่อย ๆ แห้งเป็นริ้ว
+      const px = x + sx * h.o * r + Math.cos(a) * h.lag * r, py = y + sy * h.o * r + Math.sin(a) * h.lag * r;
+      if (oil && U) { // ขนแปรงแตะสีเดิมบนผ้าใบแล้วพาไปผสม
+        const i = ((py | 0) * U.width + (px | 0)) * 4;
+        if (px >= 0 && py >= 0 && px < U.width && py < U.height && U.data[i + 3] > 60) h.rgb = mixPaint(h.rgb, [U.data[i], U.data[i + 1], U.data[i + 2]], .1);
+      }
+      if (dry < h.ink || Math.random() > .75) {
+        c.strokeStyle = `rgb(${h.rgb.map(Math.round)})`; c.globalAlpha = oil ? .6 + h.a * .4 : h.a;
+        this.line(c, h.x ?? px, h.y ?? py, px, py, h.w * (oil ? 1.25 : .6 + this.force * .7));
+      }
+      h.x = px; h.y = py;
+    }
+    c.globalAlpha = 1;
+  }
+  brush(...p) { this.bristles(...p); }
+  oil(...p) { this.bristles(...p, true); }
+  // สีน้ำ: ขอบเส้นขยุกขยิก, core คือเนื้อในที่จะถูกทำให้จาง เหลือขอบเข้มเหมือนน้ำแห้ง
+  water(...p) {
+    this.wob = lerp(this.wob ?? 0, Math.random() - .5, .25);
+    const w = this.size * (.8 + .25 * this.force + this.wob * .5);
+    this.line(this.c, ...p, w); this.line(this.core, ...p, w - Math.max(2, this.size * .12));
+  }
+  // หัวตัด: เอียง 45 องศา หนาบางตามทิศที่ลาก
+  nib(x, y, u, v) {
+    const c = this.c, d = this.size * .35; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(x - d, y + d); c.lineTo(x + d, y - d); c.lineTo(u + d, v - d); c.lineTo(u - d, v + d); c.closePath(); c.fill(); c.stroke();
+  }
+  // สเปรย์: ละอองหนาตรงกลาง บางตรงขอบ
+  spray(x0, y0, x, y) {
+    const c = this.c;
+    for (let i = 8 + this.size * .5; i-- > 0;) {
+      const a = Math.random() * 7, d = this.size * 1.5 * Math.random() * Math.sqrt(Math.random()), s = .6 + Math.random() * 1.5;
+      c.globalAlpha = .25 + Math.random() * .5; c.fillRect(x + Math.cos(a) * d, y + Math.sin(a) * d, s, s);
+    }
+    c.globalAlpha = 1;
+  }
+}
+
+</script><script>
+/* ===== JS จาก sea/sea.js ===== */
+/* พิพิธภัณฑ์ทะเล: วาดรูป -> กดตกลง -> รูปลอยอยู่ในทะเล แตะรูปเพื่อดูหรือลบ
+   ภาพเก็บในเบราว์เซอร์นี้ (seaStore ใน common.js) เปิดใหม่ก็ยังอยู่ */
+{
+  const MAX = 80; // shortcut: ใส่ได้ 80 ภาพ, ถ้าต้องการมากกว่านี้ค่อยแบ่งเป็นหลายอ่าว
+  const water = $('#water'), w = water.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)');
+  let fish = [], bubbles = [], now = 0;
+
+  /* ---------- ภาพที่ลอยอยู่ ---------- */
+  // x, y = จุดกลางภาพเป็นสัดส่วน 0-1 ของจอ จอเปลี่ยนขนาดภาพก็ยังอยู่ในทะเล
+  async function addFish(pic, fresh) {
+    const img = await createImageBitmap(pic.blob), el = document.createElement('button');
+    const f = { pic, img, el, x: fresh ? .5 : .12 + Math.random() * .76, y: fresh ? -.1 : .2 + Math.random() * .5, vx: (Math.random() < .5 ? -1 : 1) * (.008 + Math.random() * .012), home: .22 + Math.random() * .46, seed: Math.random() * 99, big: .8 + Math.random() * .35 };
+    el.type = 'button'; el.setAttribute('aria-label', 'ดูภาพ ' + (pic.name || 'ไม่มีชื่อ'));
+    // ชี้หรือโฟกัสอยู่ = หยุดรอให้กดง่าย
+    el.onpointerenter = el.onfocus = () => f.hold = true; el.onpointerleave = el.onblur = () => f.hold = false;
+    el.onclick = () => look(f);
+    fish.push(f); $('#swim').append(el); count();
+  }
+  const count = () => $('#empty').hidden = fish.length > 0;
+
+  function frame(t) {
+    const dt = Math.min(.05, (t - now) / 1000), W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio); now = t;
+    if (water.width !== Math.round(W * dpr) || water.height !== Math.round(H * dpr)) { water.width = Math.round(W * dpr); water.height = Math.round(H * dpr); }
+    w.setTransform(dpr, 0, 0, dpr, 0, 0); w.clearRect(0, 0, W, H);
+    const base = Math.min(W * .3, H * .34) / Math.sqrt(1 + fish.length / 14), s = calm.matches ? 0 : t / 1000; // ภาพยิ่งเยอะยิ่งเล็กลง
+    for (const f of fish) {
+      const k = base * f.big / Math.max(f.img.width, f.img.height), fw = f.img.width * k, fh = f.img.height * k;
+      if (calm.matches) f.y = f.home;
+      else if (!f.hold) {
+        f.x += f.vx * dt; f.y += (f.home - f.y) * Math.min(1, dt * .7);
+        const edge = fw / 2 / W; if (f.x < edge) { f.x = edge; f.vx = Math.abs(f.vx); } if (f.x > 1 - edge) { f.x = 1 - edge; f.vx = -Math.abs(f.vx); }
+        f.time = (f.time || f.seed) + dt;
+        if (Math.random() < dt * .25) bubble(f.x * W, f.y * H - fh / 2);
+      }
+      const T = f.time || f.seed, x = f.x * W - fw / 2, y = f.y * H - fh / 2 + (s && Math.sin(T * .8) * 14), n = Math.max(8, Math.ceil(fw / 5)), amp = s && Math.min(9, fh * .06);
+      w.save(); w.translate(x + fw / 2, y + fh / 2); w.rotate(s && Math.sin(T * .6) * .06); w.translate(-fw / 2, -fh / 2);
+      // หั่นเป็นแถบแนวตั้ง เลื่อนขึ้นลงเป็นคลื่น ภาพจึงพลิ้วเหมือนอยู่ในน้ำ
+      for (let i = 0; i < n; i++) w.drawImage(f.img, f.img.width * i / n, 0, f.img.width / n, f.img.height, fw * i / n, Math.sin(T * 2.4 - i / n * 5) * amp, fw / n + .6, fh);
+      w.restore();
+      const bw = Math.max(44, fw), bh = Math.max(44, fh); f.el.style.cssText = `width:${bw}px;height:${bh}px;transform:translate(${x + (fw - bw) / 2}px,${y + (fh - bh) / 2}px)`;
+    }
+    if (s) {
+      if (Math.random() < dt * 1.5) bubble(Math.random() * W, H * .9);
+      w.lineWidth = 2; w.strokeStyle = '#ffffffb0'; w.fillStyle = '#ffffff30';
+      bubbles = bubbles.filter(b => (b.y -= b.v * dt) > -20);
+      for (const b of bubbles) { w.beginPath(); w.arc(b.x + Math.sin(b.y / 28) * 6, b.y, b.r, 0, 7); w.fill(); w.stroke(); }
+    }
+    requestAnimationFrame(frame);
+  }
+  const bubble = (x, y) => bubbles.length < 150 && bubbles.push({ x: x + (Math.random() - .5) * 30, y, r: 3 + Math.random() * 8, v: 35 + Math.random() * 60 });
+
+  async function look(f) {
+    const url = URL.createObjectURL(f.pic.blob); $('#viewPic').src = url; $('#viewPic').alt = $('#viewName').textContent = f.pic.name || 'ไม่มีชื่อ';
+    const what = await openDialog($('#viewDlg')); URL.revokeObjectURL(url); f.hold = false;
+    if (what !== 'del' || await openDialog($('#delDlg')) !== 'yes') return;
+    try { await seaStore.remove(f.pic.id); } catch (e) { console.error(e); return toast('ลบไม่สำเร็จ ลองอีกครั้ง'); }
+    fish = fish.filter(o => o !== f); f.el.remove(); count(); for (let i = 14; i--;) bubble(f.x * innerWidth, f.y * innerHeight); toast('ลบแล้ว');
+  }
+
+  /* ---------- กล่องวาดรูป ---------- */
+  const pad = $('#pad'), c = pad.getContext('2d', { willReadFrequently: true }), PW = pad.width, PH = pad.height;
+  const KINDS = [['pen', 'ปากกา'], ['brush', 'พู่กัน'], ['spray', 'สเปรย์'], ['fill', 'ถังสี'], ['eraser', 'ยางลบ']];
+  const COLORS = ['#15151f', '#ffffff', '#ff5a3c', '#ff9a3c', '#ffd21f', '#1fa65a', '#5fd0e8', '#2340ff', '#8b5cf6', '#ff8fb8', '#8a5a3b'];
+  let kind = 'pen', color = '#ff5a3c', undo = [], b = null, id = null;
+  $('#padTools').innerHTML = KINDS.map(([k, n]) => `<button data-kind="${k}">${n}</button>`).join('') + '<button id="padUndo">เลิกทำ</button><button id="padClear" class="bad">ล้าง</button><label>ขนาด <input type="range" id="padSize" min="2" max="90" value="14"></label>';
+  $('#padColors').innerHTML = COLORS.map(v => `<button data-c="${v}" style="--c:${v}" aria-label="สี ${v}"></button>`).join('') + `<input type="color" id="padAny" aria-label="เลือกสีเอง" value="${color}">`;
+  function show() {
+    for (const e of $('#padTools').querySelectorAll('[data-kind]')) e.setAttribute('aria-pressed', e.dataset.kind === kind);
+    for (const e of $('#padColors').querySelectorAll('[data-c]')) e.setAttribute('aria-pressed', e.dataset.c === color);
+    $('#padAny').value = color; $('#padOk').disabled = $('#padUndo').disabled = $('#padClear').disabled = !undo.length; $('#padNote').textContent = '';
+  }
+  const keep = () => { undo.push(c.getImageData(0, 0, PW, PH)); if (undo.length > 30) undo.shift(); };
+  const reset = () => { undo = []; c.clearRect(0, 0, PW, PH); $('#picName').value = ''; show(); };
+  function back() { if (b || !undo.length) return; c.putImageData(undo.pop(), 0, 0); show(); }
+
+  // เทสีพื้นที่ที่สีต่อเนื่องกัน แล้วล้ำเข้าใต้ขอบเส้น 1 พิกเซล กันรอยขาว
+  function fill(x, y) {
+    const im = c.getImageData(0, 0, PW, PH), d = im.data, o = (y * PW + x) * 4, from = [d[o], d[o + 1], d[o + 2], d[o + 3]], to = [...hexRgb(color), 255];
+    const seen = new Uint8Array(PW * PH), todo = [y * PW + x]; seen[todo[0]] = 1;
+    const same = i => from.every((v, k) => Math.abs(d[i * 4 + k] - v) <= 60 || (!from[3] && k < 3));
+    const edge = [];
+    while (todo.length) {
+      const i = todo.pop(), px = i % PW;
+      for (const n of [px && i - 1, px < PW - 1 && i + 1, i >= PW && i - PW, i < PW * (PH - 1) && i + PW]) if (n !== false && !seen[n]) { seen[n] = 1; same(n) ? todo.push(n) : edge.push(n); }
+      seen[i] = 2;
+    }
+    for (let i = 0; i < seen.length; i++) if (seen[i] === 2) for (let k = 0; k < 4; k++) d[i * 4 + k] = to[k];
+    for (const i of edge) { const a = d[i * 4 + 3] / 255; for (let k = 0; k < 3; k++) d[i * 4 + k] = d[i * 4 + k] * a + to[k] * (1 - a); d[i * 4 + 3] = 255; }
+    c.putImageData(im, 0, 0);
+  }
+  const at = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * PW / r.width, (e.clientY - r.top) * PH / r.height, e.pointerType === 'pen' ? e.pressure : null]; };
+  pad.onpointerdown = e => {
+    if (b || e.button) return;
+    e.preventDefault(); const p = at(e); keep();
+    if (kind === 'fill') { fill(between(Math.floor(p[0]), 0, PW - 1), between(Math.floor(p[1]), 0, PH - 1)); return show(); }
+    c.globalAlpha = 1; c.globalCompositeOperation = kind === 'eraser' ? 'destination-out' : 'source-over';
+    b = new Brush({ kind, size: +$('#padSize').value, color, c }); b.start(...p); id = e.pointerId; pad.setPointerCapture(id); show();
+  };
+  pad.onpointermove = e => { if (b && e.pointerId === id) for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) b.to(...at(v)); };
+  pad.onpointerup = pad.onpointercancel = e => { if (!b || e.pointerId !== id) return; b.end(); b = null; c.globalCompositeOperation = 'source-over'; };
+
+  $('#padTools').onclick = e => { const k = e.target.closest('button')?.dataset.kind; if (k) { kind = k; show(); } };
+  $('#padColors').onclick = e => { const v = e.target.closest('button')?.dataset.c; if (v) { color = v; if (kind === 'eraser') kind = 'pen'; show(); } };
+  $('#padAny').oninput = e => { color = e.target.value; if (kind === 'eraser') kind = 'pen'; show(); };
+  $('#padUndo').onclick = back; $('#padClear').onclick = () => { keep(); c.clearRect(0, 0, PW, PH); show(); };
+  $('#padDlg').addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && e.target.id !== 'picName') { e.preventDefault(); back(); } });
+  $('#padClose').onclick = () => $('#padDlg').close(); // ภาพที่วาดค้างยังอยู่ กด "วาดรูป" อีกครั้งเพื่อวาดต่อ
+
+  // ตัดขอบว่างรอบภาพทิ้ง คืน null ถ้าไม่มีอะไรเลย
+  function trim() {
+    const d = c.getImageData(0, 0, PW, PH).data; let x0 = PW, y0 = PH, x1 = -1, y1 = -1;
+    for (let y = 0, i = 3; y < PH; y++) for (let x = 0; x < PW; x++, i += 4) if (d[i] > 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = y; }
+    if (x1 < 0) return null;
+    const out = makeCanvas(x1 - x0 + 1, y1 - y0 + 1); out.getContext('2d').drawImage(pad, -x0, -y0); return out;
+  }
+  $('#padOk').onclick = async () => {
+    const cut = trim(); if (!cut) return $('#padNote').textContent = 'ยังไม่มีอะไรในภาพ วาดก่อนแล้วค่อยกดตกลง';
+    if (fish.length >= MAX) return $('#padNote').textContent = `ทะเลเต็มแล้ว (${MAX} ภาพ) ลบภาพเก่าก่อน`;
+    $('#padOk').disabled = true;
+    try {
+      const pic = { id: newId(), name: $('#picName').value.trim(), at: Date.now(), blob: await toBlob(cut) };
+      await seaStore.put(pic); reset(); $('#padDlg').close(); await addFish(pic, true); toast('ปล่อยลงทะเลแล้ว แตะที่ภาพเพื่อดูหรือลบ');
+    } catch (e) { console.error(e); show(); $('#padNote').textContent = 'บันทึกไม่สำเร็จ พื้นที่ในเบราว์เซอร์อาจเต็ม'; }
+  };
+
+  $('#draw').onclick = () => { show(); openDialog($('#padDlg')); };
+  $('#exit').onclick = async () => { if (!undo.length || await openDialog($('#leaveDlg')) === 'yes') { undo = []; goIndex(); } };
+  addEventListener('beforeunload', e => { if (undo.length) e.preventDefault(); });
+
+  show(); requestAnimationFrame(frame);
+  (async () => {
+    try { for (const pic of (await seaStore.all()).sort((a, b) => a.at - b.at)) await addFish(pic).catch(console.error); }
+    catch (e) { console.error(e); toast('เปิดภาพที่เก็บไว้ไม่ได้'); }
+    count();
+  })();
+}
+
+</script>
+</body></html>
