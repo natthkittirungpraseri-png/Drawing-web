@@ -1,7 +1,74 @@
 <!DOCTYPE html>
+<!-- คนที่ 1 : หน้าแรก (ไฟล์เดียวจบ วางชั้นเดียวกับ index.html) -->
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>กระดานวาดรูป</title>
-<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="index.css"></head>
+<style>
+/* ===== CSS จาก shared/base.css ===== */
+/* หน้าตาพื้นฐานที่ทุกหน้าใช้ร่วมกัน: สี ฟอนต์ ปุ่ม กล่องข้อความ */
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Mitr:wght@500;600&display=swap');
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#17171c);--ink:light-dark(#15151f,#f3f3f7);--soft:light-dark(#ececef,#2a2a32);--dim:light-dark(#5a5a68,#b0b0bd);
+ --blue:#2340ff;--sun:#ffd21f;--coral:#ff5a3c;--sel:light-dark(#2340ff,#8d9bff);--selink:light-dark(#fff,#10101a);
+ --stage:light-dark(#c9c9cc,#3a3a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,'Noto Sans Thai',Thonburi,Tahoma,sans-serif}
+h1,h2{font-family:Mitr,'Noto Sans Thai',Tahoma,sans-serif;font-weight:600;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{border:0;background:none;border-radius:12px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
+button:hover{background:var(--soft)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.main{background:var(--sun);color:#15151f;font-weight:600}.main:hover{background:#ffe06a}
+.bad{color:light-dark(#c22307,#ff9a85)}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+dialog{border:0;border-radius:20px;padding:22px;width:min(440px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:22px;margin-bottom:12px}
+dialog p{margin:0 0 16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+input[type=text]{width:100%;height:48px;border:2px solid var(--dim);border-radius:12px;padding:0 14px;background:transparent}
+#toast{position:fixed;left:50%;translate:-50% 0;top:68px;z-index:50;pointer-events:none;background:#15151f;color:#fff;padding:10px 18px;border-radius:14px;max-width:calc(100vw - 32px);width:max-content}
+
+.tabs{display:flex;gap:4px;margin:4px 0 8px}.tabs button{flex:1;font-size:14px;padding:0 6px;min-height:40px}
+</style><style>
+/* ===== CSS จาก index/index.css ===== */
+/* ---------- index : ท้องฟ้า ดินสอวาดวิว ---------- */
+.home header{background:linear-gradient(#2340ff,#4f8dff 75%);color:#fff;position:relative;overflow:hidden;padding:clamp(28px,6vw,64px) max(5vw,16px);min-height:min(520px,68vh);display:grid;align-content:start}
+.home h1{font-size:clamp(34px,6vw,52px);line-height:1.15;position:relative}
+.home header>svg{position:absolute;inset:0;width:100%;height:100%}
+.home .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;position:relative}
+.home .acts button{min-height:56px;padding:0 22px;font-weight:600;font-size:17px}
+.white{background:#fff;color:#15151f}.white:hover{background:#e6e9ff}
+.home{background:radial-gradient(light-dark(#c3d0f5,#2b2f45) 1.5px,transparent 2px) 0 0/24px 24px light-dark(#f1f5ff,#12131c)}
+.home main{padding:28px max(5vw,16px) 48px}
+.home h2{font-size:24px;margin-bottom:14px}
+.home .acts+.acts{margin-top:12px}
+#recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:20px}
+#recent>div{position:relative;background:var(--bg);border-radius:16px;box-shadow:0 6px 20px #1b2fb826;transition:translate .2s}
+#recent>div:hover{translate:0 -4px}
+#recent .open{display:block;width:100%;text-align:start;padding:8px;border-radius:16px}
+#recent .bad{position:absolute;right:14px;top:14px;background:var(--bg);box-shadow:0 2px 8px #0004}
+@media(prefers-reduced-motion:reduce){#recent>div{transition:none}}
+#recent img,.lay canvas{box-shadow:0 0 0 1px #8886}
+#recent img{display:block;width:100%;aspect-ratio:8/5;object-fit:contain;background:var(--stage);border-radius:10px;margin-bottom:8px}
+#recent b,.list b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{color:var(--dim);font-size:14px}
+/* รายการงานในกล่อง "เปิดไฟล์งาน" เลื่อนด้วย scroll bar */
+.list{height:min(340px,46vh);overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--blue) var(--soft);border-radius:12px;background:var(--soft);padding:6px}
+.list>div{display:flex}
+.list .open{flex:1;justify-content:start;text-align:start;padding:6px;gap:12px}
+.list button:hover{background:var(--bg)}
+.list img{width:72px;height:46px;object-fit:contain;background:#c9c9cc;border-radius:6px;flex:none}
+.list p{padding:14px;margin:0}
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:10}
+@media(max-width:600px){
+ .home header{min-height:600px}
+ .home header>svg{top:300px;height:300px;overflow:visible}
+}
+</style></head>
 <body class="home">
 <header>
   <svg viewBox="0 0 1200 480" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -46,7 +113,276 @@
   <div class="row"><button value="">ยกเลิก</button><button class="bad" value="yes">ลบถาวร</button></div>
 </form></dialog>
 
-<script src="../shared/pop.js"></script>
-<script src="../shared/common.js"></script>
-<script src="index.js"></script>
+<script>
+/* ===== JS จาก shared/pop.js ===== */
+/* ============================================================
+   pop.js : เอฟเฟกต์ "เด้ง" (pop up) เวลากด UI  ใช้ได้กับทุกเว็บ ไม่ต้องมีไลบรารี
+
+   วิธีเอาไปใช้
+   1) ก๊อปไฟล์นี้ไปวางข้างไฟล์ html
+   2) ใส่ <script src="pop.js"><\/script> ก่อน </body>
+   แค่นี้ปุ่มทุกปุ่มจะเด้งเองตอนกด
+
+   อยากให้กล่อง/เมนู เด้งตอนเปิด ให้เรียก  popOpen(element)
+   ============================================================ */
+
+// อยากให้อะไรเด้งบ้าง เพิ่ม selector ตรงนี้ เช่น ', .card'
+const POP_TARGETS = 'button, select, label.btn, input[type=color]';
+
+// ความเร็ว (มิลลิวินาที) เลขมาก = ช้าลง
+const POP_PRESS_MS = 280;
+const POP_OPEN_MS = 220;
+
+// ถ้าผู้ใช้ตั้งเครื่องให้ลดการเคลื่อนไหว เราจะไม่เล่นเอฟเฟกต์
+const popAllowed = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// เอฟเฟกต์ตอนกด: ยุบ -> เด้งเกินขนาดจริง -> กลับเท่าเดิม
+function popPress(el) {
+  if (!popAllowed()) return;
+  el.animate(
+    { scale: [1, 0.85, 1.12, 1] },                 // แก้ 1.12 ให้มากขึ้น = เด้งแรงขึ้น
+    { duration: POP_PRESS_MS, easing: 'ease-out' }
+  );
+}
+
+// เอฟเฟกต์ตอนเปิดเมนู/กล่อง: โผล่จากเล็กไปใหญ่ พร้อมค่อย ๆ ชัดขึ้น
+function popOpen(el) {
+  if (!popAllowed()) return;
+  el.animate(
+    { scale: [0.7, 1.05, 1], opacity: [0, 1, 1] },
+    { duration: POP_OPEN_MS, easing: 'ease-out' }
+  );
+}
+
+// ดักการคลิกทั้งหน้าไว้ที่เดียว ปุ่มที่สร้างทีหลังก็เด้งด้วย (คีย์บอร์ด Enter/Space ก็นับเป็น click)
+document.addEventListener('click', e => {
+  const el = e.target.closest(POP_TARGETS);
+  if (el) popPress(el);
+}, true);
+
+</script>
+<script>
+/* ===== JS จาก shared/common.js ===== */
+/* ใช้ร่วมกันทั้ง index.html และ board.html : ที่เก็บงาน, อ่าน/เขียนไฟล์, ดาวน์โหลด, กล่องข้อความ */
+const $ = s => document.querySelector(s);
+const MAX_SIDE = 4096;
+const inIndex = parent !== window; // board.html เปิดอยู่ใน iframe ของ index.html
+
+// ใช้ธีมเดียวกับหน้า index
+if (inIndex) try { document.documentElement.dataset.theme = parent.document.documentElement.dataset.theme || ''; } catch {}
+
+/* ---------- ที่เก็บงานในเบราว์เซอร์ (IndexedDB) ----------
+   1 งาน = {id, name, w, h, thumb, openedAt, mode, fps, layers:[{name, visible, locked, alphaLock, blend, opacity, frame, blob}]} */
+const makeStore = name => ({
+  run(mode, fn) {
+    return new Promise((ok, no) => {
+      const open = indexedDB.open(name, 1);
+      open.onupgradeneeded = () => open.result.createObjectStore('files', { keyPath: 'id' });
+      open.onerror = () => no(open.error);
+      open.onsuccess = () => {
+        const db = open.result, tx = db.transaction('files', mode), req = fn(tx.objectStore('files'));
+        tx.oncomplete = () => { db.close(); ok(req.result); };
+        tx.onerror = tx.onabort = () => { db.close(); no(tx.error); };
+      };
+    });
+  },
+  get(id) { return this.run('readonly', s => s.get(id)); },
+  put(file) { return this.run('readwrite', s => s.put(file)); },
+  remove(id) { return this.run('readwrite', s => s.delete(id)); },
+  all() { return this.run('readonly', s => s.getAll()); },
+  async recent() { return (await this.all()).sort((a, b) => b.openedAt - a.openedAt); },
+});
+const store = makeStore('drawing-board'), seaStore = makeStore('sea-museum'); // งานวาด และภาพในพิพิธภัณฑ์ทะเล
+const newId = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- ไฟล์ ---------- */
+const toBlob = cv => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('toBlob')), 'image/png'));
+const toDataURL = blob => new Promise((ok, no) => {
+  const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(r.error); r.readAsDataURL(blob);
+});
+function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// สร้าง GIF จากทุกเฟรม (frames = รายการเลเยอร์ของแต่ละเฟรม)
+async function makeGif(w, h, frames, fps, maxSide, onStep = () => {}) {
+  const g = gifenc.GIFEncoder(), k = Math.min(1, maxSide / Math.max(w, h));
+  for (const [i, layers] of frames.entries()) {
+    onStep(i + 1); await new Promise(r => setTimeout(r)); // ให้หน้าจอได้ขยับ
+    const cv = flatten(w, h, layers, k), { data } = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height), palette = gifenc.quantize(data, 256);
+    g.writeFrame(gifenc.applyPalette(data, palette), cv.width, cv.height, { palette, delay: Math.round(1000 / fps) });
+  }
+  g.finish(); return new Blob([g.bytes()], { type: 'image/gif' });
+}
+
+async function projectBlob(file) {
+  const layers = await Promise.all(file.layers.map(async ({ blob, ...l }) => ({ ...l, data: await toDataURL(blob) })));
+  return new Blob([JSON.stringify({ app: 'drawing-board', v: 3, name: file.name, w: file.w, h: file.h, mode: file.mode, fps: file.fps, layers })], { type: 'application/json' });
+}
+
+// รับไฟล์จากเครื่อง (.json ที่เซฟจากแอปนี้ หรือรูปภาพ) แล้วเก็บเป็นงานใหม่ คืน id
+const BLENDS = ['source-over', 'multiply', 'overlay', 'screen', 'soft-light', 'color-dodge', 'darken', 'lighten', 'color'];
+async function importFile(f) {
+  let name = f.name.replace(/\.[^.]+$/, '') || 'ไม่มีชื่อ', w, h, layers, more = {}, pics;
+  if (/\.json$/i.test(f.name)) {
+    const d = JSON.parse(await f.text()), okSide = n => Number.isInteger(n) && n > 0 && n <= MAX_SIDE;
+    if (d.app !== 'drawing-board' || !okSide(d.w) || !okSide(d.h) || !Array.isArray(d.layers) || !d.layers.length || d.layers.length > 600) throw new Error('not a project');
+    ({ w, h } = d); name = String(d.name || name).slice(0, 80);
+    if (d.mode === 'anim') more = { mode: 'anim', fps: Math.max(1, Math.min(30, Math.round(+d.fps) || 8)) };
+    pics = [];
+    layers = await Promise.all(d.layers.map(async (l, i) => {
+      if (!String(l.data).startsWith('data:image/png;base64,')) throw new Error('bad layer');
+      const blob = new Blob([Uint8Array.from(atob(l.data.slice(22)), c => c.charCodeAt(0))], { type: 'image/png' });
+      const cv = await createImageBitmap(blob), frame = more.mode && Number.isInteger(l.frame) && l.frame >= 0 && l.frame < 60 ? l.frame : 0; // decode ไม่ผ่าน = ไม่ใช่รูป
+      const look = { visible: !!l.visible, opacity: typeof l.opacity === 'number' ? Math.max(0, Math.min(1, l.opacity)) : 1, blend: BLENDS.includes(l.blend) ? l.blend : 'source-over' };
+      if (!frame) pics[i] = { ...look, cv };
+      return { name: String(l.name).slice(0, 40), locked: !!l.locked, alphaLock: !!l.alphaLock, ...look, frame, blob };
+    }));
+  } else {
+    // shortcut: รูปที่ด้านยาวเกิน 2400px จะถูกย่อ, เพิ่มค่านี้ถ้าต้องการรูปใหญ่กว่า (undo จะใช้แรมมากขึ้น)
+    const img = await createImageBitmap(f), k = Math.min(1, 2400 / Math.max(img.width, img.height));
+    w = Math.max(1, Math.round(img.width * k)); h = Math.max(1, Math.round(img.height * k));
+    const cv = makeCanvas(w, h); cv.getContext('2d').drawImage(img, 0, 0, w, h);
+    layers = [{ name: 'รูปภาพ', visible: true, locked: false, blob: await toBlob(cv) }]; pics = [{ visible: true, cv }];
+  }
+  const file = { id: newId(), name, w, h, layers, openedAt: Date.now(), ...more };
+  file.thumb = await makeThumb(w, h, pics.filter(Boolean));
+  await store.put(file);
+  return file.id;
+}
+
+function flatten(w, h, layers, scale = 1) { // รวมเลเยอร์ที่มองเห็น (l.cv) ลงบนพื้นขาว ตามโหมดผสมและความทึบ
+  const cv = makeCanvas(Math.max(1, w * scale), Math.max(1, h * scale)), c = cv.getContext('2d');
+  c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
+  for (const l of layers) if (l.visible) { c.globalAlpha = l.opacity ?? 1; c.globalCompositeOperation = l.blend || 'source-over'; c.drawImage(l.cv, 0, 0, cv.width, cv.height); }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  return cv;
+}
+const makeThumb = (w, h, layers) => toBlob(flatten(w, h, layers, Math.min(1, 480 / Math.max(w, h))));
+
+// ให้ผู้ใช้เลือกไฟล์จากเครื่อง: read แปลงไฟล์เป็นอะไร (ปกติ = เก็บเป็นงานใหม่) แล้วส่งผลให้ then
+function pickFile(then, accept = '.json,image/png,image/jpeg,image/webp', read = importFile) {
+  const i = document.createElement('input');
+  i.type = 'file'; i.accept = accept;
+  i.onchange = async () => {
+    if (!i.files[0]) return;
+    let result;
+    try { result = await read(i.files[0]); }
+    catch (e) { console.error(e); return toast('เปิดไฟล์นี้ไม่ได้ ใช้ได้เฉพาะไฟล์งาน .json จากแอปนี้ หรือรูป PNG, JPG, WebP'); }
+    then(result);
+  };
+  i.click();
+}
+
+// ถ้าเว็บที่วางไฟล์มีวิธีดาวน์โหลดของตัวเอง ให้ตั้ง window.hostSave(ชื่อ, ไฟล์) ไว้ก่อน ไม่งั้นใช้ <a download>
+async function download(filename, data) {
+  if (inIndex) return parent.postMessage({ type: 'download', filename, data }, '*');
+  if (window.hostSave) return toast(await hostSave(filename, data));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+
+const goIndex = () => inIndex ? parent.postMessage({ type: 'exit' }, '*') : location.href = 'index.html';
+
+/* ---------- UI ---------- */
+let toastTimer;
+function toast(msg) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = msg; t.hidden = false; popOpen(t);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200);
+}
+// เปิด <dialog> แล้วรอว่ากดปุ่มไหน (value ของปุ่ม) กด Esc = ''
+function openDialog(d) {
+  d.returnValue = ''; d.showModal(); popOpen(d);
+  return new Promise(ok => d.addEventListener('close', () => ok(d.returnValue), { once: true }));
+}
+
+</script>
+<script>
+/* ===== JS จาก index/index.js ===== */
+/* หน้า index: เลือกโหมด, งานล่าสุด, เปิดไฟล์ */
+{
+  let urls = [];
+  const when = t => new Date(t).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+
+  // งาน 1 ชิ้น + ปุ่มลบ
+  function item(f) {
+    const r = document.createElement('div'), d = document.createElement('button');
+    d.type = 'button'; d.className = 'bad'; d.textContent = 'ลบ'; d.setAttribute('aria-label', 'ลบ ' + f.name);
+    d.onclick = async () => {
+      $('#delName').textContent = `“${f.name}” จะหายไปและกู้คืนไม่ได้`;
+      if (await openDialog($('#delDlg')) !== 'yes') return;
+      try { await store.remove(f.id); } catch { toast('ลบไม่สำเร็จ ลองอีกครั้ง'); }
+      refresh();
+    };
+    r.append(card(f), d); return r;
+  }
+
+  // ปุ่ม 1 งาน: รูปย่อ + ชื่อ + เวลาเปิดล่าสุด
+  function card(f) {
+    const b = document.createElement('button'), img = new Image(), t = document.createElement('span'), n = document.createElement('b'), s = document.createElement('small');
+    b.type = 'button'; b.className = 'open';
+    img.src = URL.createObjectURL(f.thumb); urls.push(img.src); img.alt = '';
+    n.textContent = f.name; s.textContent = (f.mode === 'anim' ? 'แอนิเมชัน · ' : '') + when(f.openedAt);
+    t.append(n, s); b.append(img, t);
+    b.onclick = () => { $('#openDlg').close(); openBoard(f.id); };
+    return b;
+  }
+
+  async function refresh() {
+    let files = [];
+    try { files = await store.recent(); }
+    catch { toast('เบราว์เซอร์นี้เก็บงานไม่ได้ ให้ใช้ “บันทึกเป็น” เพื่อเก็บไฟล์ลงเครื่อง'); }
+    urls.forEach(URL.revokeObjectURL); urls = [];
+    $('#recent').replaceChildren(...files.slice(0, 8).map(item));
+    $('#empty').hidden = files.length > 0;
+    $('#list').replaceChildren(...files.map(item));
+    if (!files.length) $('#list').innerHTML = '<p>ยังไม่มีงานในเครื่องนี้ เลือกไฟล์ .json หรือรูปภาพจากเครื่องได้</p>';
+  }
+
+  // หน้าอื่นเปิดใน iframe เต็มจอ ทับหน้า index
+  function openBoard(id, page = 'board.html') {
+    const f = document.createElement('iframe');
+    f.id = 'frame'; f.title = 'กระดานวาด'; f.src = page + '#' + id;
+    f.onload = () => f.contentWindow.focus();
+    document.body.append(f);
+  }
+  addEventListener('message', e => {
+    const f = $('#frame');
+    if (!f || e.source !== f.contentWindow) return;
+    if (e.data.type === 'exit') { f.remove(); refresh(); }
+    if (e.data.type === 'download') download(e.data.filename, e.data.data);
+  });
+
+  $('#new').onclick = () => openBoard('new'); $('#anim').onclick = () => openBoard('anim'); $('#sea').onclick = () => openBoard('', 'sea.html');
+  $('#open').onclick = async () => { if (await openDialog($('#openDlg')) === 'pick') pickFile(id => openBoard(id)); };
+  $('#png').onclick = () => pickFile(id => openBoard(id), 'image/png');
+  refresh();
+
+  /* ---------- อนิเมชันดินสอวาดรูปบนหัวเว็บ ----------
+     วาดทีละชิ้นใน #art: ลากเส้นขอบก่อน แล้วสีค่อยเติม ครบแล้วพัก 6 วิ เริ่มใหม่
+     อยากเปลี่ยนรูป แก้ <path> ใน #art ได้เลย ลำดับในไฟล์ = ลำดับที่วาด */
+  const art = [...document.querySelectorAll('#art path')], pencil = $('#pencil');
+  const parts = art.map(p => ({ p, len: p.getTotalLength(), ms: 600 + p.getTotalLength() * 1.3 }));
+  const total = parts.reduce((s, a) => s + a.ms, 0), HOLD = 6000, FADE = 700;
+  let clock = 0, before = 0;
+  function frame(now) {
+    if (!$('#frame')) clock += Math.min(50, now - before); // หยุดพักตอนเปิดกระดานวาดอยู่
+    before = now;
+    if (clock > total + HOLD + FADE) clock = 0;
+    let t = clock;
+    for (const { p, len, ms } of parts) {
+      const k = Math.max(0, Math.min(1, t / ms));
+      p.style.strokeDasharray = len; p.style.strokeDashoffset = len * (1 - k);
+      p.style.strokeOpacity = k ? 1 : 0; p.style.fillOpacity = Math.max(0, Math.min(1, (t - ms) / 500));
+      if (k > 0 && k < 1) { const q = p.getPointAtLength(len * k); pencil.setAttribute('transform', `translate(${q.x} ${q.y}) rotate(${32 + Math.sin(now / 70) * 3})`); }
+      t -= ms;
+    }
+    pencil.style.opacity = clock < total ? 1 : 0;
+    $('#art').style.opacity = Math.min(1, (total + HOLD + FADE - clock) / FADE);
+    requestAnimationFrame(frame);
+  }
+  if (popAllowed()) requestAnimationFrame(t => { before = t; frame(t); }); // ปิดการเคลื่อนไหวไว้ = เห็นภาพที่เสร็จแล้ว
+}
+
+</script>
 </body></html>
