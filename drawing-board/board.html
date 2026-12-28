@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>กระดานวาด</title>
+<meta name="claude:search" content="The canvas screen of a Thai drawing board: tools along the bottom, layers on the right, undo and redo on top, and a file menu at the top left.">
+<link rel="stylesheet" href="style.css"></head>
+<body class="board">
+<header>
+  <button id="menuBtn" aria-expanded="false" aria-controls="menu"><svg class="i"><path d="M3 6h16M3 11h16M3 16h16"/></svg>เมนู</button>
+  <div id="menu" hidden>
+    <button id="save">บันทึก <kbd>Ctrl+S</kbd></button>
+    <button id="openFile">เปิดไฟล์ <kbd>Ctrl+O</kbd></button>
+    <button id="saveAs">บันทึกเป็น…</button>
+    <button id="exit">ออก</button>
+  </div>
+  <h1 id="name"></h1>
+  <button id="undo" aria-label="เลิกทำ" title="เลิกทำ (Ctrl+Z)"><svg class="i"><path d="M7 4L3 8l4 4M3 8h10a5 5 0 010 10H8"/></svg></button>
+  <button id="redo" aria-label="ทำซ้ำ" title="ทำซ้ำ (Ctrl+Y)"><svg class="i"><path d="M15 4l4 4-4 4M19 8H9a5 5 0 000 10h5"/></svg></button>
+  <button id="panel" aria-label="แสดงหรือซ่อนเลเยอร์" title="เลเยอร์" aria-pressed="true"><svg class="i"><path d="M11 3l8 4-8 4-8-4zM3 11l8 4 8-4M3 15l8 4 8-4"/></svg></button>
+</header>
+<div id="stage"><div id="paper"></div></div>
+<aside id="layers" aria-label="เลเยอร์">
+  <h2>เลเยอร์</h2><div id="list"></div>
+  <footer>
+    <button id="add" aria-label="เพิ่มเลเยอร์" title="เพิ่มเลเยอร์"><svg class="i"><path d="M11 4v14M4 11h14"/></svg></button>
+    <button id="up" aria-label="เลื่อนเลเยอร์ขึ้น" title="เลื่อนขึ้น"><svg class="i"><path d="M11 18V4M5 10l6-6 6 6"/></svg></button>
+    <button id="down" aria-label="เลื่อนเลเยอร์ลง" title="เลื่อนลง"><svg class="i"><path d="M11 4v14M5 12l6 6 6-6"/></svg></button>
+    <button id="del" class="bad" aria-label="ลบเลเยอร์" title="ลบเลเยอร์"><svg class="i"><path d="M4 6h14M8 6V3h6v3M6 6l1 13h8l1-13"/></svg></button>
+  </footer>
+</aside>
+<div id="tools">
+  <div id="opts">
+    <label id="sizeBox">ขนาด <input type="range" id="size" min="1" max="120" value="8"><output id="sizeOut">8</output></label>
+    <div id="shapes"></div>
+    <label id="fillBox"><input type="checkbox" id="filled"> เติมสี</label>
+    <span id="lassoHelp">ลากวนรอบส่วนที่ต้องการ</span>
+    <button id="cut" class="bad">ลบส่วนที่เลือก</button><button id="unsel">เลิกเลือก</button>
+    <span id="pickHelp">แตะภาพเพื่อดูดสี</span>
+    <div id="swatches"></div>
+  </div>
+  <div id="toolbar"></div>
+</div>
+
+<dialog id="asDlg"><form method="dialog">
+  <h2>บันทึกเป็น</h2>
+  <label for="asName">ชื่องาน</label><input type="text" id="asName" maxlength="80" autocomplete="off">
+  <div class="row"><button value="copy" class="main">สำเนาในแอป</button><button value="json">ไฟล์งาน .json</button><button value="png">รูป .png</button><button value="">ยกเลิก</button></div>
+</form></dialog>
+<dialog id="dirtyDlg"><form method="dialog">
+  <h2>ยังไม่ได้บันทึก</h2><p>บันทึกงานนี้ก่อนไหม</p>
+  <div class="row"><button value="">กลับไปวาดต่อ</button><button value="drop" class="bad">ไม่บันทึก</button><button value="save" class="main">บันทึก</button></div>
+</form></dialog>
+<script src="pop.js"></script><script src="common.js"></script><script src="board.js"></script>
+</body></html>
