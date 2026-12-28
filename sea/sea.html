@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>พิพิธภัณฑ์ทะเล</title>
+<link rel="stylesheet" href="../shared/base.css"><link rel="stylesheet" href="sea.css"></head>
+<body class="sea">
+<!-- ฉากหลัง: ซากพิพิธภัณฑ์ใต้ทะเล -->
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g class="rays" fill="#fff"><path d="M250 0h130L180 900H-160z"/><path d="M640 0h90l-60 900H430z"/><path d="M1050 0h150l170 900h-330z"/></g>
+  <g fill="#2f5be0"><path d="M0 900V640l150-90 170 70 190-150 210 170 190-110 230 130 180-90 280 120v210z"/></g>
+  <g stroke="#15151f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <g fill="#e6ecff">
+      <path d="M150 520l190-90 190 90v34H150z"/><path d="M340 456l92 46H248z" fill="#a9c4ff"/>
+      <path d="M176 554h56v250h-56zM312 554h56v250h-56zM448 554h56v250h-56z"/><path d="M195 575v210M213 575v210M331 575v210M349 575v210M467 575v210M485 575v210" fill="none" stroke-width="3"/>
+      <path d="M1240 800V560h60v240zM1228 536h84v26h-84z"/><path d="M1260 580v200M1280 580v200" fill="none" stroke-width="3"/>
+      <path d="M1370 800l-6-130 24 14 18-26 24 20-4 122z"/><path d="M1400 802l150-34 12 50-150 34z"/>
+    </g>
+    <path fill="#ffd21f" d="M-20 920V800c190-50 330 16 540-6s330-50 560-16 330 30 540-4v146z"/>
+    <path fill="#f0b400" d="M-20 920v-52c260-40 480 26 760 2s560-36 880 6v44z"/>
+    <path fill="#ff5a3c" d="M640 806c-6-40-46-34-44-76 0-16 22-16 22 0 0 20 16 22 20 34 2-40-24-50-20-92 2-16 24-14 22 2-2 28 12 40 18 62 10-22 26-20 26-48 0-16 22-16 22 0 0 52-40 56-40 118z"/>
+    <path fill="#ff8fb8" d="M1090 806c-60-8-66-86 0-90 6-34 72-34 78 0 60 0 62 82 4 90z"/><path d="M1096 770c10-16 26-16 34 0M1140 752c8-12 20-12 28 0" fill="none"/>
+    <g fill="#1fa65a"><path class="weed" d="M60 850c-34-60 26-90-4-150s18-90 14-140c40 50-4 90 22 140s-24 90 4 150z"/><path class="weed late" d="M560 850c-26-50 20-70-4-120s14-70 12-110c32 40-4 70 18 110s-18 70 4 120z"/><path class="weed" d="M1000 846c-26-50 20-80-4-130s14-70 12-120c34 46-4 76 18 120s-18 80 4 130z"/><path class="weed late" d="M1520 860c-34-60 26-100-4-170s18-90 14-150c40 56-4 100 22 150s-24 110 4 170z"/></g>
+  </g>
+</svg>
+<canvas id="water" aria-hidden="true"></canvas>
+<div id="swim" role="group" aria-label="ภาพที่ลอยอยู่ในทะเล"></div>
+<header>
+  <button id="exit"><svg class="i"><path d="M9 5l-6 6 6 6M3 11h16"/></svg>ออก</button>
+  <h1>พิพิธภัณฑ์ทะเล</h1>
+  <button id="draw" class="main"><svg class="i"><path d="M3 19l1-5L15 3l4 4L8 18zM13 5l4 4"/></svg>วาดรูป</button>
+</header>
+<p id="empty" hidden>ทะเลยังว่าง กด “วาดรูป” วาดปลาหรืออะไรก็ได้ แล้วกด “ตกลง” ปล่อยลงน้ำ</p>
+
+<dialog id="padDlg" aria-label="วาดรูปลงทะเล">
+  <div id="padTools"></div>
+  <canvas id="pad" width="960" height="600"></canvas>
+  <div id="padColors"></div>
+  <div class="row"><input type="text" id="picName" maxlength="40" autocomplete="off" placeholder="ชื่อภาพ (ไม่ใส่ก็ได้)" aria-label="ชื่อภาพ"><button id="padClose">ปิด</button><button id="padOk" class="main">ตกลง ปล่อยลงทะเล</button></div>
+  <p id="padNote" role="status"></p>
+</dialog>
+<dialog id="viewDlg"><form method="dialog"><h2 id="viewName"></h2><img id="viewPic" alt="">
+  <div class="row"><button value="del" class="bad">ลบภาพนี้</button><button value="" class="main">ปิด</button></div></form></dialog>
+<dialog id="delDlg"><form method="dialog"><h2>ลบภาพนี้ไหม</h2><p>ภาพจะหายไปจากทะเล และเอากลับมาไม่ได้</p>
+  <div class="row"><button value="">ยกเลิก</button><button value="yes" class="bad">ลบ</button></div></form></dialog>
+<dialog id="leaveDlg"><form method="dialog"><h2>มีภาพที่ยังไม่ปล่อยลงทะเล</h2><p>ถ้าออกตอนนี้ ภาพที่วาดค้างไว้จะหาย</p>
+  <div class="row"><button value="">อยู่ต่อ</button><button value="yes" class="bad">ออก</button></div></form></dialog>
+<script src="../shared/pop.js"></script><script src="../shared/common.js"></script><script src="../shared/brushes.js"></script><script src="sea.js"></script>
+</body></html>
