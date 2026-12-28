@@ -1,0 +1,33 @@
+/* ---------- index : ท้องฟ้า ดินสอวาดวิว ---------- */
+.home header{background:linear-gradient(#2340ff,#4f8dff 75%);color:#fff;position:relative;overflow:hidden;padding:clamp(28px,6vw,64px) max(5vw,16px);min-height:min(520px,68vh);display:grid;align-content:start}
+.home h1{font-size:clamp(34px,6vw,52px);line-height:1.15;position:relative}
+.home header>svg{position:absolute;inset:0;width:100%;height:100%}
+.home .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;position:relative}
+.home .acts button{min-height:56px;padding:0 22px;font-weight:600;font-size:17px}
+.white{background:#fff;color:#15151f}.white:hover{background:#e6e9ff}
+.home{background:radial-gradient(light-dark(#c3d0f5,#2b2f45) 1.5px,transparent 2px) 0 0/24px 24px light-dark(#f1f5ff,#12131c)}
+.home main{padding:28px max(5vw,16px) 48px}
+.home h2{font-size:24px;margin-bottom:14px}
+.home .acts+.acts{margin-top:12px}
+#recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:20px}
+#recent>div{position:relative;background:var(--bg);border-radius:16px;box-shadow:0 6px 20px #1b2fb826;transition:translate .2s}
+#recent>div:hover{translate:0 -4px}
+#recent .open{display:block;width:100%;text-align:start;padding:8px;border-radius:16px}
+#recent .bad{position:absolute;right:14px;top:14px;background:var(--bg);box-shadow:0 2px 8px #0004}
+@media(prefers-reduced-motion:reduce){#recent>div{transition:none}}
+#recent img,.lay canvas{box-shadow:0 0 0 1px #8886}
+#recent img{display:block;width:100%;aspect-ratio:8/5;object-fit:contain;background:var(--stage);border-radius:10px;margin-bottom:8px}
+#recent b,.list b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+small{color:var(--dim);font-size:14px}
+/* รายการงานในกล่อง "เปิดไฟล์งาน" เลื่อนด้วย scroll bar */
+.list{height:min(340px,46vh);overflow-y:scroll;scrollbar-width:auto;scrollbar-color:var(--blue) var(--soft);border-radius:12px;background:var(--soft);padding:6px}
+.list>div{display:flex}
+.list .open{flex:1;justify-content:start;text-align:start;padding:6px;gap:12px}
+.list button:hover{background:var(--bg)}
+.list img{width:72px;height:46px;object-fit:contain;background:#c9c9cc;border-radius:6px;flex:none}
+.list p{padding:14px;margin:0}
+#frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--bg);z-index:10}
+@media(max-width:600px){
+ .home header{min-height:600px}
+ .home header>svg{top:300px;height:300px;overflow:visible}
+}
